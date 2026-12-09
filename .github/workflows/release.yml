@@ -1,0 +1,53 @@
+name: Release
+
+# release-please keeps a "chore(main): release x.y.z" PR open that bumps the version and
+# CHANGELOG from Conventional Commits. Merging that PR tags the release, and this
+# workflow then publishes to npm with provenance.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+  id-token: write # npm provenance / trusted publishing
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    outputs:
+      released: ${{ steps.rp.outputs.release_created }}
+      tag: ${{ steps.rp.outputs.tag_name }}
+    steps:
+      - id: rp
+        uses: googleapis/release-please-action@v4
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  publish:
+    needs: release-please
+    if: needs.release-please.outputs.released == 'true'
+    runs-on: ubuntu-latest
+    environment: npm
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - run: npm run pack:check
+      - name: Publish to npm
+        # Uses npm trusted publishing (OIDC) when configured on npmjs.com; falls back to the NPM_TOKEN secret.
+        run: npm publish --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: Move the floating major tag (v1, v2, …) for GitHub Action users
+        run: |
+          major="$(echo '${{ needs.release-please.outputs.tag }}' | cut -d. -f1)"
+          git tag -f "$major" '${{ needs.release-please.outputs.tag }}'
+          git push -f origin "$major"

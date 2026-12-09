@@ -1,0 +1,91 @@
+name: specsentry
+description: Fail pull requests that introduce breaking changes to an OpenAPI spec.
+author: odxxnny
+branding:
+  icon: shield
+  color: green
+
+inputs:
+  head:
+    description: Path to the spec in the PR (e.g. openapi.yaml).
+    required: true
+  base:
+    description: >-
+      The spec to compare against. Defaults to the same file on the PR's base branch
+      (git:origin/<base_ref>:<head>). Any specsentry source works: a path, URL or git:<ref>:<path>.
+    required: false
+    default: ''
+  fail-on:
+    description: Fail the step on changes of at least this level (breaking, warning, info, never).
+    required: false
+    default: breaking
+  config:
+    description: Path to a .specsentry.yaml config file.
+    required: false
+    default: ''
+  version:
+    description: specsentry version to run from npm.
+    required: false
+    default: latest
+  use-local-build:
+    description: Internal, for this repo's CI. Run ./dist instead of the npm package.
+    required: false
+    default: 'false'
+
+outputs:
+  breaking:
+    description: Number of breaking changes.
+    value: ${{ steps.run.outputs.breaking }}
+  warning:
+    description: Number of warnings.
+    value: ${{ steps.run.outputs.warning }}
+  info:
+    description: Number of informational changes.
+    value: ${{ steps.run.outputs.info }}
+  result:
+    description: '"breaking", "warning", "info" or "none": the highest severity found.'
+    value: ${{ steps.run.outputs.result }}
+
+runs:
+  using: composite
+  steps:
+    - id: run
+      shell: bash
+      env:
+        HEAD_SPEC: ${{ inputs.head }}
+        BASE_SPEC: ${{ inputs.base }}
+        FAIL_ON: ${{ inputs.fail-on }}
+        CONFIG: ${{ inputs.config }}
+        VERSION: ${{ inputs.version }}
+        LOCAL: ${{ inputs.use-local-build }}
+        BASE_REF: ${{ github.base_ref }}
+      run: |
+        set -euo pipefail
+        if [ "$LOCAL" = "true" ]; then
+          sentry() { node "$GITHUB_ACTION_PATH/dist/cli/bin.js" "$@"; }
+        else
+          sentry() { npx --yes "specsentry@$VERSION" "$@"; }
+        fi
+        if [ -z "$BASE_SPEC" ]; then
+          if [ -z "$BASE_REF" ]; then
+            echo "::error::'base' is required outside pull_request events"; exit 2
+          fi
+          git fetch --no-tags --depth=1 origin "$BASE_REF" >/dev/null 2>&1 || true
+          BASE_SPEC="git:origin/$BASE_REF:$HEAD_SPEC"
+        fi
+        args=(diff "$BASE_SPEC" "$HEAD_SPEC" --fail-on never)
+        [ -n "$CONFIG" ] && args+=(--config "$CONFIG")
+
+        sentry "${args[@]}" --format github
+        sentry "${args[@]}" --format markdown >> "$GITHUB_STEP_SUMMARY"
+        report="${RUNNER_TEMP:-/tmp}/specsentry-report.json"
+        sentry "${args[@]}" --format json > "$report"
+        read -r b w i < <(node -e 'const s=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).summary;console.log(s.breaking,s.warning,s.info)' "$report")
+        result=none; [ "$i" -gt 0 ] && result=info; [ "$w" -gt 0 ] && result=warning; [ "$b" -gt 0 ] && result=breaking
+        { echo "breaking=$b"; echo "warning=$w"; echo "info=$i"; echo "result=$result"; } >> "$GITHUB_OUTPUT"
+
+        rank() { case "$1" in breaking) echo 3;; warning) echo 2;; info) echo 1;; *) echo 0;; esac; }
+        if [ "$FAIL_ON" != "never" ] && [ "$(rank "$result")" -ge "$(rank "$FAIL_ON")" ]; then
+          echo "::error::specsentry found $result-level API changes (fail-on: $FAIL_ON)"
+          exit 1
+        fi

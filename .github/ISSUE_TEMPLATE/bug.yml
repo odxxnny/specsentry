@@ -1,0 +1,19 @@
+name: Wrong or missing result
+description: specsentry reported something it shouldn't have, or missed a change.
+labels: [bug]
+body:
+  - type: textarea
+    id: specs
+    attributes:
+      label: Before and after specs
+      description: The smallest pair of specs that shows the problem. A playground share link is perfect.
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes:
+      label: specsentry version (`specsentry --version`)
