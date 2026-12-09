@@ -1,0 +1,15 @@
+# Copy to .specsentry.yaml in your repo. Every key is optional.
+
+# Exit with code 1 when a change at or above this level is found: breaking | warning | info | never
+failOn: breaking
+
+# Re-grade or turn off rules. See docs/rules.md for the full list.
+rules:
+  response-enum-value-added: info   # our generated clients tolerate unknown enum values
+  operation-id-changed: off         # we don't publish generated SDKs
+
+# Accept specific changes. Matching changes are listed as "ignored" in the report.
+ignore:
+  - rule: operation-removed
+    operation: "* /v1/legacy/**"      # * = one path segment, ** = any number
+    reason: v1 legacy endpoints were sunset on 2026-06-01
