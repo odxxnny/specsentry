@@ -1,0 +1,93 @@
+openapi: 3.0.3
+info:
+  title: Petstore
+  version: 2.0.0
+security:
+  - apiKey: []
+paths:
+  /pets:
+    get:
+      operationId: listPets
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer, maximum: 50 }
+        - name: status
+          in: query
+          schema: { $ref: '#/components/schemas/Status' }
+        - name: X-Tenant-Id
+          in: header
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: A page of pets
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Pet' }
+    post:
+      operationId: createPet
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewPet' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Pet' }
+  /pets/{id}:
+    get:
+      operationId: getPetById
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: A pet
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Pet' }
+        '404': { description: Not found }
+  /pets/{id}/vaccinations:
+    get:
+      operationId: listVaccinations
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+  /health:
+    get:
+      responses:
+        '200': { description: OK }
+components:
+  securitySchemes:
+    apiKey: { type: apiKey, in: header, name: X-API-Key }
+  schemas:
+    Status:
+      type: string
+      enum: [available, pending, sold, adopted]
+    NewPet:
+      type: object
+      required: [name, species]
+      properties:
+        name: { type: string, maxLength: 100 }
+        species: { type: string, enum: [dog, cat, bird] }
+        tag: { type: string }
+    Pet:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: string, readOnly: true }
+        name: { type: string, nullable: true }
+        species: { type: string }
+        status: { $ref: '#/components/schemas/Status' }
+        owner: { $ref: '#/components/schemas/Owner' }
+    Owner:
+      type: object
+      properties:
+        name: { type: string }
+        email: { type: string, format: email }
