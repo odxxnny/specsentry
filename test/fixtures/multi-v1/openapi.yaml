@@ -1,0 +1,11 @@
+openapi: 3.1.0
+info: { title: multi, version: '1' }
+paths:
+  /trees:
+    get:
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: './schemas/tree.yaml#/Tree' }

@@ -1,0 +1,9 @@
+Tree:
+  type: object
+  required: [name]
+  properties:
+    name: { type: string }
+    height: { $ref: 'common.yaml#/Height' }
+    children:
+      type: array
+      items: { $ref: '#/Tree' }

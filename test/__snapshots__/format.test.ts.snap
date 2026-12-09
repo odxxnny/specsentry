@@ -1,0 +1,96 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`markdown > renders collapsible sections 1`] = `
+"## specsentry: API change report
+
+🚨 **14 breaking changes** · 5 warning · 5 info
+
+<details open><summary><b>Breaking changes (14)</b></summary>
+
+| | Operation | Change | Rule |
+|---|---|---|---|
+| 🔴 | \`DELETE /pets/{petId}\` | DELETE /pets/{petId} was removed | \`operation-removed\` |
+| 🔴 | \`GET /health\` | GET /health now requires authentication (apiKey) | \`security-requirement-added\` |
+| 🔴 | \`GET /pets\` | query parameter \`limit\`: maximum 100 → 50 | \`request-constraint-tightened\` |
+| 🔴 | \`GET /pets\` | required header parameter \`X-Tenant-Id\` was added | \`request-parameter-required-added\` |
+| 🔴 | \`GET /pets\` | response 200 (application/json): property \`[].status\` became optional | \`response-property-became-optional\` |
+| 🔴 | \`GET /pets\` | response 200 (application/json): property \`[].tag\` was removed | \`response-property-removed\` |
+| 🔴 | \`GET /pets\` | response 200 (application/json): \`[].name\` became nullable | \`response-type-widened\` |
+| 🔴 | \`GET /pets/{id}\` | response 200 (application/json): property \`status\` became optional | \`response-property-became-optional\` |
+| 🔴 | \`GET /pets/{id}\` | response 200 (application/json): property \`tag\` was removed | \`response-property-removed\` |
+| 🔴 | \`GET /pets/{id}\` | response 200 (application/json): \`name\` became nullable | \`response-type-widened\` |
+| 🔴 | \`POST /pets\` | request body (application/json): required property \`species\` was added | \`request-property-required-added\` |
+| 🔴 | \`POST /pets\` | response 201 (application/json): property \`status\` became optional | \`response-property-became-optional\` |
+| 🔴 | \`POST /pets\` | response 201 (application/json): property \`tag\` was removed | \`response-property-removed\` |
+| 🔴 | \`POST /pets\` | response 201 (application/json): \`name\` became nullable | \`response-type-widened\` |
+
+</details>
+
+<details><summary><b>Warnings (5)</b></summary>
+
+| | Operation | Change | Rule |
+|---|---|---|---|
+| 🟡 | \`GET /pets\` | response 200 (application/json): \`[].status\` enum value "adopted" added | \`response-enum-value-added\` |
+| 🟡 | \`GET /pets\` | response 200 header \`X-Next-Cursor\` was removed | \`response-header-removed\` |
+| 🟡 | \`GET /pets/{id}\` | GET /pets/{id} operationId changed from "getPet" to "getPetById" | \`operation-id-changed\` |
+| 🟡 | \`GET /pets/{id}\` | response 200 (application/json): \`status\` enum value "adopted" added | \`response-enum-value-added\` |
+| 🟡 | \`POST /pets\` | response 201 (application/json): \`status\` enum value "adopted" added | \`response-enum-value-added\` |
+
+</details>
+
+<details><summary><b>Non-breaking changes (5)</b></summary>
+
+| | Operation | Change | Rule |
+|---|---|---|---|
+| 🔵 | \`GET /pets\` | query parameter \`status\` enum value "adopted" added | \`request-enum-value-added\` |
+| 🔵 | \`GET /pets\` | response 200 (application/json): property \`[].species\` was added | \`response-property-added\` |
+| 🔵 | \`GET /pets/{id}\` | response 200 (application/json): property \`species\` was added | \`response-property-added\` |
+| 🔵 | \`GET /pets/{id}/vaccinations\` | GET /pets/{id}/vaccinations was added | \`operation-added\` |
+| 🔵 | \`POST /pets\` | response 201 (application/json): property \`species\` was added | \`response-property-added\` |
+
+</details>
+"
+`;
+
+exports[`text > renders a grouped report 1`] = `
+"v1 → v2
+
+✖ 14 breaking   ▲ 5 warning   ● 5 info
+
+DELETE /pets/{petId}
+  ✖ breaking  DELETE /pets/{petId} was removed [operation-removed]
+
+GET /health
+  ✖ breaking  GET /health now requires authentication (apiKey) [security-requirement-added]
+
+GET /pets
+  ✖ breaking  query parameter \`limit\`: maximum 100 → 50 [request-constraint-tightened]
+  ✖ breaking  required header parameter \`X-Tenant-Id\` was added [request-parameter-required-added]
+  ✖ breaking  response 200 (application/json): property \`[].status\` became optional [response-property-became-optional]
+  ✖ breaking  response 200 (application/json): property \`[].tag\` was removed [response-property-removed]
+  ✖ breaking  response 200 (application/json): \`[].name\` became nullable [response-type-widened]
+  ▲ warning   response 200 (application/json): \`[].status\` enum value "adopted" added [response-enum-value-added]
+  ▲ warning   response 200 header \`X-Next-Cursor\` was removed [response-header-removed]
+  ● info      query parameter \`status\` enum value "adopted" added [request-enum-value-added]
+  ● info      response 200 (application/json): property \`[].species\` was added [response-property-added]
+
+GET /pets/{id}
+  ✖ breaking  response 200 (application/json): property \`status\` became optional [response-property-became-optional]
+  ✖ breaking  response 200 (application/json): property \`tag\` was removed [response-property-removed]
+  ✖ breaking  response 200 (application/json): \`name\` became nullable [response-type-widened]
+  ▲ warning   GET /pets/{id} operationId changed from "getPet" to "getPetById" [operation-id-changed]
+  ▲ warning   response 200 (application/json): \`status\` enum value "adopted" added [response-enum-value-added]
+  ● info      response 200 (application/json): property \`species\` was added [response-property-added]
+
+POST /pets
+  ✖ breaking  request body (application/json): required property \`species\` was added [request-property-required-added]
+  ✖ breaking  response 201 (application/json): property \`status\` became optional [response-property-became-optional]
+  ✖ breaking  response 201 (application/json): property \`tag\` was removed [response-property-removed]
+  ✖ breaking  response 201 (application/json): \`name\` became nullable [response-type-widened]
+  ▲ warning   response 201 (application/json): \`status\` enum value "adopted" added [response-enum-value-added]
+  ● info      response 201 (application/json): property \`species\` was added [response-property-added]
+
+GET /pets/{id}/vaccinations
+  ● info      GET /pets/{id}/vaccinations was added [operation-added]
+"
+`;

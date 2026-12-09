@@ -1,0 +1,2 @@
+Height:
+  type: [number, 'null']
