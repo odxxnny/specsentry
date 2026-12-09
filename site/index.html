@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>specsentry playground: find breaking changes in OpenAPI specs</title>
+<meta name="description" content="Paste two OpenAPI 3.x specs and see every breaking change, right in your browser. Nothing is uploaded.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23111827'/><path d='M9 17l5 5 9-12' stroke='%2334d399' stroke-width='3.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#111827"/><path d="M9 17l5 5 9-12" stroke="#34d399" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span class="name">specsentry</span>
+    <span class="tag">playground</span>
+  </div>
+  <p class="lede">Paste the old and new version of an OpenAPI&nbsp;3 spec. Every change is classified by whether it breaks existing clients. Runs entirely in your browser.</p>
+  <nav class="links">
+    <a href="https://github.com/odxxnny/specsentry">GitHub</a>
+    <a href="https://www.npmjs.com/package/specsentry">npm</a>
+    <a href="https://github.com/odxxnny/specsentry/blob/main/docs/rules.md">Rules</a>
+  </nav>
+</header>
+
+<section class="toolbar">
+  <label>Example
+    <select id="example">
+      <option value="petstore">Petstore v1 → v2</option>
+      <option value="nullable">Field became nullable</option>
+      <option value="union">Type became a oneOf</option>
+      <option value="safe">Only safe additions</option>
+    </select>
+  </label>
+  <button id="swap" type="button" title="Swap base and head">⇄ Swap</button>
+  <button id="share" type="button">Copy share link</button>
+  <span id="status" class="status" role="status"></span>
+</section>
+
+<main class="grid">
+  <section class="pane">
+    <div class="pane-head"><span>Base <em>(before)</em></span><span class="hint" id="base-info"></span></div>
+    <div class="editor"><pre class="gutter" id="base-gutter" aria-hidden="true"></pre><textarea id="base" spellcheck="false" autocomplete="off" aria-label="Base spec"></textarea></div>
+  </section>
+  <section class="pane">
+    <div class="pane-head"><span>Head <em>(after)</em></span><span class="hint" id="head-info"></span></div>
+    <div class="editor"><pre class="gutter" id="head-gutter" aria-hidden="true"></pre><textarea id="head" spellcheck="false" autocomplete="off" aria-label="Head spec"></textarea></div>
+  </section>
+  <section class="pane report-pane">
+    <div class="pane-head">
+      <span>Report</span>
+      <span class="filters" id="filters">
+        <button data-sev="breaking" class="chip on breaking" type="button">breaking <b id="n-breaking">0</b></button>
+        <button data-sev="warning" class="chip on warning" type="button">warning <b id="n-warning">0</b></button>
+        <button data-sev="info" class="chip on info" type="button">info <b id="n-info">0</b></button>
+      </span>
+    </div>
+    <div id="verdict" class="verdict"></div>
+    <div id="report" class="report"></div>
+    <div class="report-foot">
+      <button id="copy-md" type="button">Copy as Markdown</button>
+      <code class="cmd">npx specsentry diff git:origin/main:openapi.yaml openapi.yaml</code>
+    </div>
+  </section>
+</main>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
