@@ -176,7 +176,7 @@ npm run build && npm test        # 89 tests, ~98% line coverage
 npm run site:build               # playground → site/dist
 ```
 
-CI runs type checks, tests on Node 22/24/26 (plus Windows and macOS), installs the packed tarball and runs it, builds the playground, and runs the GitHub Action against the examples. Releases are cut by [release-please](https://github.com/googleapis/release-please) from Conventional Commits and published to npm with provenance. See [CONTRIBUTING.md](CONTRIBUTING.md).
+CI runs type checks, tests on Node 22/24/26 (plus Windows), installs the packed tarball and runs it, builds the playground, and runs the GitHub Action against the examples. Releases are cut by [release-please](https://github.com/googleapis/release-please) from Conventional Commits and published to npm with provenance. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
