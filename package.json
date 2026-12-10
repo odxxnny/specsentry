@@ -1,6 +1,6 @@
 {
   "name": "specsentry",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Catch breaking changes in OpenAPI specs before your API consumers do.",
   "keywords": [
     "openapi",
